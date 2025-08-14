@@ -1,0 +1,99 @@
+/* ===== Paleta tipo Discord ===== */
+:root{
+    --bg:#2B2D31; --bg-grad:#232428; --sidebar:#1E1F22; --panel:#313338;
+    --active:#3C3F44; --brand:#5865F2; --text:#FFFFFF; --muted:#B5BAC1;
+    --input:#383A40; --border:#2B2D31; --success:#3BA55D; --danger:#ED4245;
+    --chip-join:#1f3a29; --chip-leave:#3a1f23;
+}
+:root[data-theme="light"]{
+    --bg:#f1f3f5; --bg-grad:#ffffff; --sidebar:#ffffff; --panel:#ffffff;
+    --active:#eef2ff; --text:#111827; --muted:#6b7280; --input:#f3f4f6;
+    --border:#e5e7eb; --chip-join:#eaf7ee; --chip-leave:#feeaea;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+    margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--text); background: linear-gradient(180deg,var(--bg) 0%, var(--bg-grad) 100%);
+}
+
+/* ===== Navbar superior ===== */
+.navbar{
+    height:56px; display:flex; align-items:center; gap:16px; padding:0 16px;
+    background:var(--panel); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:5;
+}
+.brand{font-weight:700}
+.nav a{color:var(--muted); text-decoration:none; margin-right:12px; padding:6px 10px; border-radius:8px}
+.nav a:hover{background:var(--active); color:#e7e9ee}
+.btn{border:1px solid transparent; border-radius:8px; height:36px; padding:0 12px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:var(--text)}
+.btn--brand{background:var(--brand); color:white}
+.btn--ghost{background:var(--active); color:#e6e7eb}
+.status{margin-left:auto; display:flex; align-items:center; gap:8px; color:var(--muted)}
+.dot{width:10px; height:10px; border-radius:999px; background:#6b7280}
+
+/* ===== Vistas ===== */
+.views{padding:16px}
+.view.hidden{display:none}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; max-width:360px; width:100%}
+.card--center{margin:60px auto; text-align:left}
+label{display:block; margin:10px 0 6px}
+input[type="text"], input[type="password"], input[type="color"], select{
+    width:100%; background:var(--input); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:12px; outline:none;
+}
+.password{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center}
+.icon-btn{width:36px; height:36px; border-radius:8px; background:var(--active); color:#e6e7eb; border:1px solid transparent; display:inline-flex; align-items:center; justify-content:center; cursor:pointer}
+.icon-btn:hover{filter:brightness(1.1)}
+.muted{color:var(--muted)}
+
+/* ===== App Chat ===== */
+.app{display:grid; grid-template-columns:240px 1fr; height:calc(100vh - 56px); overflow:hidden}
+.sidebar{background:var(--sidebar); display:flex; flex-direction:column; border-right:1px solid var(--border); animation:slideIn .35s ease both}
+@keyframes slideIn{from{transform:translateX(-12px); opacity:0} to{transform:none; opacity:1}}
+
+.sidebar__header{padding:14px 12px; display:flex; align-items:center; justify-content:space-between; font-weight:600; color:var(--muted); border-bottom:1px solid var(--border)}
+.channels{list-style:none; margin:8px 0 0; padding:4px; overflow:auto}
+.channel{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:var(--muted); cursor:pointer; transition:.15s background,.15s color,.15s transform,.15s border; border:1px solid transparent}
+.channel .hash{opacity:.6}
+.channel:hover{background:#2a2c31}
+:root[data-theme="light"] .channel:hover{background:#f3f4f6}
+.channel.active{background:var(--active); color:#e7e9ee; border-color:var(--brand); transform:translateY(-1px)}
+.sidebar__footer{margin-top:auto; padding:12px; border-top:1px solid var(--border); display:grid; gap:10px}
+.me{display:flex; gap:10px; align-items:center}
+.avatar{width:40px; height:40px; border-radius:50%; background:#4b5563; display:grid; place-items:center; font-weight:700; box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.avatar--xl{width:80px; height:80px; font-size:28px}
+
+/* Main */
+.main{display:flex; flex-direction:column}
+.topbar{height:48px; display:flex; align-items:center; gap:8px; background:var(--panel); padding:0 16px; border-bottom:1px solid var(--border)}
+.hash{opacity:.6}
+
+.chat{display:flex; flex-direction:column; height:calc(100vh - 56px - 48px - 84px)}
+.messages{list-style:none; margin:0; padding:16px; overflow:auto; background:var(--panel); display:flex; flex-direction:column; gap:8px}
+.messages.compact .message{padding:6px 10px}
+.message{display:flex; gap:12px; align-items:flex-start; padding:10px 12px; border-radius:12px; background:#2f3136; transition:background .15s ease, transform .15s ease, box-shadow .15s ease; animation:msgIn .2s ease both}
+.message:hover{background:#2c2e33}
+@keyframes msgIn{from{transform:translateY(4px); opacity:.0} to{transform:none; opacity:1}}
+:root[data-theme="light"] .message{background:#f7f7fb}
+.message.join{background:var(--chip-join)}
+.message.leave{background:var(--chip-leave)}
+.meta{display:flex; align-items:baseline; gap:8px}
+.username{font-weight:600}
+.timestamp{font-size:12px; color:var(--muted)}
+.text{color:#e7e9ee; line-height:1.4}
+:root[data-theme="light"] .text{color:#111827}
+
+/* Composer */
+.composer{display:grid; grid-template-columns:auto auto 1fr auto; gap:8px; align-items:center; padding:12px; background:#2b2d31; border-top:1px solid var(--border); position:sticky; bottom:0; z-index:2}
+:root[data-theme="light"] .composer{background:#ffffff}
+#message{width:100%; background:var(--input); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:12px 14px; outline:none}
+#message::placeholder{color:#c0c3ca}
+
+/* Perfil / Ajustes */
+.container{max-width:840px; margin:24px auto}
+.profile{display:flex; gap:24px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px}
+.profile__form{flex:1}
+.settings{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px}
+.row{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px dashed var(--border)}
+.row:last-child{border-bottom:none}

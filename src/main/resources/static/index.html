@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>MiniChat • WS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css"/>
+
+    <!-- SockJS + STOMP -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+<header class="navbar">
+    <div class="brand">MiniChat</div>
+    <nav class="nav">
+        <a href="#/chat"   data-route>Chat</a>
+        <a href="#/profile" data-route>Perfil</a>
+        <a href="#/settings" data-route>Ajustes</a>
+        <a href="#/login"  data-route id="loginLink">Iniciar sesión</a>
+        <button id="logoutBtn" class="btn btn--ghost" style="display:none">Cerrar sesión</button>
+    </nav>
+    <div class="status">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Desconectado</span>
+    </div>
+</header>
+
+<!-- Vistas -->
+<main class="views">
+    <!-- LOGIN -->
+    <section id="view-login" class="view hidden">
+        <div class="card card--center">
+            <h2>Iniciar sesión</h2>
+            <p class="muted">Por ahora es local (sin backend de auth).</p>
+            <label>Usuario</label>
+            <input id="loginUser" type="text" placeholder="Tu nombre o nick" maxlength="20"/>
+            <label>Contraseña</label>
+            <div class="password">
+                <input id="loginPass" type="password" placeholder="••••••••"/>
+                <button id="togglePass" class="icon-btn" tabindex="-1" title="Mostrar">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Zm11 4a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+                </button>
+            </div>
+            <button id="loginBtn" class="btn btn--brand" style="margin-top:10px">Entrar</button>
+            <small class="muted">¿No tienes cuenta? Usa cualquier nombre por ahora 😉</small>
+        </div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="view-chat" class="view hidden">
+        <div class="app">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar__header">
+                    <span>Canales</span>
+                    <button id="addChannelBtn" class="icon-btn" title="Nuevo canal">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+                <ul id="channelList" class="channels"></ul>
+                <div class="sidebar__footer">
+                    <div class="me">
+                        <div id="meAvatar" class="avatar">A</div>
+                        <div class="me__info">
+                            <strong id="meName">anon</strong>
+                            <span id="meRole" class="muted">member</span>
+                        </div>
+                    </div>
+                    <button id="connectBtn" class="btn btn--ghost">Conectar</button>
+                    <button id="disconnectBtn" class="btn btn--ghost" disabled>Desconectar</button>
+                </div>
+            </aside>
+
+            <!-- Main -->
+            <section class="main">
+                <header class="topbar">
+                    <div class="topbar__title">
+                        <span class="hash">#</span><span id="currentRoom">general</span>
+                    </div>
+                </header>
+
+                <div id="chat" class="chat">
+                    <ul id="messages" class="messages"></ul>
+                </div>
+
+                <div class="composer">
+                    <button id="emojiBtn" class="icon-btn" title="Emoji">
+                        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-3-7s1 2 3 2 3-2 3-2M9 10h.01M15 10h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    </button>
+                    <button id="fileBtn" class="icon-btn" title="Adjuntar">
+                        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M20.5 12.5 12 21a5 5 0 0 1-7.07-7.07l10-10a3.5 3.5 0 1 1 4.95 4.95l-10 10a2 2 0 1 1-2.83-2.83L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    </button>
+                    <input id="hiddenFile" type="file" hidden />
+                    <input id="message" type="text" placeholder="Mensaje en #general" autocomplete="off" />
+                    <button id="sendBtn" class="btn btn--brand" title="Enviar">Enviar</button>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="view-profile" class="view hidden">
+        <div class="container">
+            <h2>Tu perfil</h2>
+            <div class="profile">
+                <div id="pAvatar" class="avatar avatar--xl">A</div>
+                <div class="profile__form">
+                    <label>Nombre visible</label>
+                    <input id="profileName" type="text" maxlength="20"/>
+                    <label>Color del avatar</label>
+                    <input id="profileColor" type="color"/>
+                    <button id="saveProfileBtn" class="btn btn--brand">Guardar cambios</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="view-settings" class="view hidden">
+        <div class="container">
+            <h2>Ajustes</h2>
+            <div class="settings">
+                <label class="row">
+                    <span>Tema</span>
+                    <select id="themeSelect">
+                        <option value="dark" selected>Oscuro</option>
+                        <option value="light">Claro</option>
+                    </select>
+                </label>
+                <label class="row">
+                    <span>Modo compacto</span>
+                    <input id="compactToggle" type="checkbox"/>
+                </label>
+                <div class="muted" style="margin-top:10px">Los mensajes siguen almacenándose en memoria del servidor.</div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
